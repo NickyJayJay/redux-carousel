@@ -6,8 +6,14 @@ import {
   ChangeEventHandler,
 } from "react";
 import { Card as CardType } from "../../redux/types/card";
-import { setActiveCard } from "../../redux/slices/card";
-import { useAppDispatch } from "../../redux/store";
+import {
+  setActiveCard,
+  createCard,
+  updateCard,
+  deleteCard,
+} from "../../redux/slices/card";
+import { useAppDispatch, useAppSelector } from "../../redux/store";
+import { selectCards } from "../../redux/selectors/card";
 import { Breadcrumbs, Card } from "../../components";
 import "./index.css";
 
@@ -17,26 +23,21 @@ export default function FirstPage() {
   const dispatch = useAppDispatch();
   const [activeCardId, setActiveCardId] = useState<string>();
 
-  // type Cards = Record<string, CardType>
-  // type Cards = CardType[]
-  // Question (1)
-  const cards = [
-    {
-      id: "1",
-      name: "Alvin",
-    },
-    { id: "2", name: "Pujita" },
-    { id: "3", name: "Chris" },
-    { id: "4", name: "Maggie" },
-  ];
+  // Question (1): Using Redux for state management
+  // Redux is chosen because:
+  // - Cards need to persist between routes (FirstPage and SecondPage)
+  // - Active card state needs to be shared across components
+  // - Redux provides centralized state management with Redux Toolkit
+  const cards = useAppSelector(selectCards);
 
   // SIDE EFFECTS -------------------------------------------------------------
 
   // Update the active card in global state
   useEffect(() => {
     // Question (9): Update with active card
-    dispatch(setActiveCard(cards[0]));
-  }, []);
+    const activeCard = cards.find((card) => card.id === activeCardId);
+    dispatch(setActiveCard(activeCard));
+  }, [activeCardId, cards, dispatch]);
 
   // Scroll to the active card
   useEffect(() => {
@@ -57,21 +58,41 @@ export default function FirstPage() {
   const handleCreateCard = () => {
     // @ts-ignore
     const newCard: CardType = { id: self.crypto.randomUUID(), name: "" };
-    // TODO: Question (2): Add a new empty card to a controlled state
+    // Question (2): Add a new empty card to a controlled state
+    dispatch(createCard(newCard));
+    // Set the newly created card as active
+    setActiveCardId(newCard.id);
   };
 
-  const handleSelectCard: MouseEventHandler<HTMLDivElement> = () => {
+  const handleSelectCard: MouseEventHandler<HTMLDivElement> = (event) => {
     // Question (3): Select a new active card
+    const cardId = event.currentTarget.dataset.id;
+    if (cardId) {
+      setActiveCardId(cardId);
+    }
   };
 
-  const handleNameChange: ChangeEventHandler<HTMLInputElement> = () => {
+  const handleNameChange: ChangeEventHandler<HTMLInputElement> = (event) => {
     // Question (4): Update the name of a card
+    const cardId = event.currentTarget.dataset.id;
+    const name = event.currentTarget.value;
+    if (cardId) {
+      dispatch(updateCard({ id: cardId, name }));
+    }
   };
 
-  const handleDelete: MouseEventHandler<HTMLButtonElement> = () => {
+  const handleDelete: MouseEventHandler<HTMLButtonElement> = (event) => {
     // Question (5):
     // - Deletes a card
     // - Reset active card if the deleted card was active
+    const cardId = event.currentTarget.dataset.id;
+    if (cardId) {
+      dispatch(deleteCard(cardId));
+      // Reset active card if the deleted card was active
+      if (cardId === activeCardId) {
+        setActiveCardId(undefined);
+      }
+    }
   };
 
   const handleClickPrev = () => {
@@ -86,8 +107,11 @@ export default function FirstPage() {
       if (activeIndex > -1) {
         const newIndex = activeIndex - 1;
 
-        if (newIndex > -1) {
+        if (newIndex >= 0) {
           setActiveCardId(cards[newIndex].id);
+        } else {
+          // Loop to the end
+          setActiveCardId(cards[cards.length - 1].id);
         }
       }
     }
@@ -107,6 +131,9 @@ export default function FirstPage() {
 
         if (newIndex < cards.length) {
           setActiveCardId(cards[newIndex].id);
+        } else {
+          // Loop to the beginning
+          setActiveCardId(cards[0].id);
         }
       }
     }
@@ -120,8 +147,9 @@ export default function FirstPage() {
   // METHODS ------------------------------------------------------------------
 
   const renderControlButtons = () => {
-    const disabledPrev = false; // Question (8)
-    const disabledNext = false; // Question (8)
+    // Question (8): Disable buttons when there are no cards
+    const disabledPrev = cards.length === 0;
+    const disabledNext = cards.length === 0;
 
     return (
       <>

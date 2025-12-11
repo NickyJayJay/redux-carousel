@@ -3,6 +3,7 @@ export type Card = {
   name: string;
 };
 
-export type CardState = Partial<{
-  activeCard: Card;
-}>;
+export type CardState = {
+  cards: Card[];
+  activeCard: Card | undefined;
+};

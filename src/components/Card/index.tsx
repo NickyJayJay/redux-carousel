@@ -28,7 +28,11 @@ const Card = ({
         }
       }}
     >
-      <div className={`card ${isActive ? "active" : ""}`} onClick={onSelect}>
+      <div
+        className={`card ${isActive ? "active" : ""}`}
+        onClick={onSelect}
+        data-id={card.id}
+      >
         <div className="id">ID: {card.id}</div>
         <div className="title">
           <div>Name:</div>
@@ -36,10 +40,11 @@ const Card = ({
             placeholder={"List Name"}
             onChange={onName}
             value={card.name}
+            data-id={card.id}
           />
         </div>
       </div>
-      <button className="delete" onClick={onDelete}>
+      <button className="delete" onClick={onDelete} data-id={card.id}>
         Delete
       </button>
     </div>
