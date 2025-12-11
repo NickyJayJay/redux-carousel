@@ -1,0 +1,71 @@
+.first-page {
+  margin: 1rem;
+}
+
+.header {
+  margin: 1rem;
+}
+
+.buttons {
+  display: flex;
+  justify-content: space-between;
+}
+
+button {
+  border: 1px solid black;
+  padding: 8px;
+  cursor: pointer;
+
+  &.primary {
+    background-color: yellow;
+  }
+
+  &.secondary {
+    background-color: lightgrey;
+  }
+
+  &.delete {
+    background-color: pink;
+  }
+}
+
+.objects {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 1rem;
+  margin-top: 1rem;
+  overflow: scroll;
+
+  .title {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .object-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .object {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid black;
+      cursor: pointer;
+
+      &.active {
+        background-color: lightgreen;
+      }
+
+      .select {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      > * {
+        padding: 0.5rem;
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+.breadcrumbs {
+  display: flex;
+  gap: 8px;
+}
+
+.breadcrumb {
+  background-color: lightblue;
+  padding: 8px;
+}
